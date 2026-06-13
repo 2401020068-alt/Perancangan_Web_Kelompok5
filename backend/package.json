@@ -1,0 +1,17 @@
+{
+  "name": "sewajas-backend",
+  "version": "1.0.0",
+  "description": "Backend API for Sewa Jas TanjungPinang using Express and SQLite3",
+  "main": "server.js",
+  "type": "commonjs",
+  "scripts": {
+    "start": "node server.js",
+    "init-db": "node init-db.js"
+  },
+  "dependencies": {
+    "cors": "^2.8.5",
+    "express": "^4.19.2",
+    "multer": "^2.1.1",
+    "sqlite3": "^5.1.7"
+  }
+}

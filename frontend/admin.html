@@ -1,0 +1,756 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard — Sewa Jas TanjungPinang</title>
+    
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+    </style>
+</head>
+<body class="bg-gray-50 text-gray-800 antialiased min-h-screen">
+
+    <!-- LOGIN SCREEN OVERLAY -->
+    <div id="loginOverlay" class="fixed inset-0 bg-black/60 backdrop-blur-md z-[200] flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-md w-full p-8 shadow-2xl border border-gray-100 text-center space-y-6">
+            <div class="w-16 h-16 bg-red-50 text-[#991b1b] rounded-2xl flex items-center justify-center text-3xl mx-auto shadow-inner">
+                <i class="fa-solid fa-lock"></i>
+            </div>
+            <div class="space-y-1">
+                <h2 class="text-2xl font-black text-gray-900 tracking-tight">Admin Dashboard Login</h2>
+                <p class="text-xs text-gray-500 font-medium">Masukkan kata sandi admin untuk mengakses dasbor.</p>
+            </div>
+            <form onsubmit="handleLogin(event)" class="space-y-4 text-left">
+                <div>
+                    <label for="adminPass" class="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1.5">Kata Sandi</label>
+                    <input type="password" id="adminPass" required placeholder="••••••••" 
+                           class="w-full px-4 py-2.5 bg-gray-50 border border-gray-300 rounded-xl focus:ring-2 focus:ring-red-100 focus:border-[#991b1b] outline-none text-sm text-gray-800 transition font-medium">
+                </div>
+                <div id="loginError" class="hidden text-xs font-bold py-2.5 px-4 rounded-xl border bg-red-50 border-red-200 text-red-700"></div>
+                <button type="submit" 
+                        class="w-full bg-[#991b1b] hover:bg-red-800 text-white font-bold text-xs uppercase tracking-widest py-3.5 rounded-xl shadow-md transition duration-200 cursor-pointer">
+                    Masuk
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- MAIN DASHBOARD CONTENT -->
+    <div id="dashboardContent" class="hidden">
+        <!-- HEADER -->
+        <header class="bg-white border-b border-gray-200 sticky top-0 z-50">
+            <div class="max-w-7xl mx-auto px-6 py-4 flex justify-between items-center">
+                <div class="flex items-center gap-2">
+                    <span class="text-[#991b1b] font-black text-2xl" style="font-family:'Inter',sans-serif;">T</span>
+                    <h1 class="flex flex-col leading-none text-left m-0">
+                        <strong class="font-black text-gray-900 text-lg tracking-tight">Sewa Jas Admin</strong>
+                        <span class="text-xs text-gray-500 font-semibold uppercase tracking-wider">Dashboard</span>
+                    </h1>
+                </div>
+                <button onclick="handleLogout()" class="text-xs font-bold bg-gray-100 hover:bg-red-50 text-gray-600 hover:text-red-700 px-4 py-2 rounded-xl border border-gray-200 transition flex items-center gap-2 cursor-pointer">
+                    <i class="fa-solid fa-right-from-bracket"></i> Keluar
+                </button>
+            </div>
+        </header>
+
+        <main class="max-w-7xl mx-auto px-6 py-10 space-y-12">
+            <!-- TABS CONTROLLER -->
+            <div class="flex border-b border-gray-200 gap-4">
+                <button id="tabProductsBtn" onclick="switchTab('products')" class="pb-3 px-1 border-b-2 border-[#991b1b] text-[#991b1b] font-bold text-sm tracking-wide flex items-center gap-2 cursor-pointer">
+                    <i class="fa-solid fa-shirt"></i> Kelola Produk
+                </button>
+                <button id="tabTestiBtn" onclick="switchTab('testi')" class="pb-3 px-1 border-b-2 border-transparent text-gray-500 hover:text-gray-900 font-medium text-sm tracking-wide flex items-center gap-2 cursor-pointer">
+                    <i class="fa-solid fa-comments"></i> Moderasi Testimoni
+                </button>
+            </div>
+
+            <!-- SECTION: PRODUCTS -->
+            <section id="sectionProducts" class="space-y-6">
+                <div class="flex justify-between items-center">
+                    <div>
+                        <h2 class="text-2xl font-black text-gray-900 tracking-tight">Daftar Produk</h2>
+                        <p class="text-xs text-gray-500 font-medium mt-1">Kelola stok, harga, dan ketersediaan barang.</p>
+                    </div>
+                    <button onclick="openAddProductModal()" class="bg-[#991b1b] hover:bg-red-800 text-white font-bold text-xs uppercase tracking-widest px-6 py-3 rounded-xl shadow-md transition flex items-center gap-2 cursor-pointer">
+                        <i class="fa-solid fa-plus text-sm"></i> Tambah Produk
+                    </button>
+                </div>
+
+                <!-- Product Grid -->
+                <div class="bg-white rounded-2xl border border-gray-200 shadow-sm overflow-hidden">
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse">
+                            <thead>
+                                <tr class="bg-gray-50 text-gray-500 uppercase text-[10px] font-bold tracking-wider border-b border-gray-200">
+                                    <th class="py-4 px-6">Foto</th>
+                                    <th class="py-4 px-6">Nama Produk</th>
+                                    <th class="py-4 px-6">Kategori</th>
+                                    <th class="py-4 px-6">Harga/Hari</th>
+                                    <th class="py-4 px-6">Ukuran & Warna</th>
+                                    <th class="py-4 px-6">Ketersediaan</th>
+                                    <th class="py-4 px-6 text-center">Aksi</th>
+                                </tr>
+                            </thead>
+                            <tbody id="adminProductsTable" class="divide-y divide-gray-200 text-sm font-medium">
+                                <!-- Rendered dynamically -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- SECTION: TESTIMONIALS -->
+            <section id="sectionTesti" class="space-y-6 hidden">
+                <div>
+                    <h2 class="text-2xl font-black text-gray-900 tracking-tight">Persetujuan Testimoni</h2>
+                    <p class="text-xs text-gray-500 font-medium mt-1">Setujui ulasan ulasan baru agar tampil di halaman depan website.</p>
+                </div>
+
+                <!-- Testi Grid -->
+                <div class="bg-white rounded-2xl border border-gray-200 shadow-sm overflow-hidden">
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse">
+                            <thead>
+                                <tr class="bg-gray-50 text-gray-500 uppercase text-[10px] font-bold tracking-wider border-b border-gray-200">
+                                    <th class="py-4 px-6">Tanggal</th>
+                                    <th class="py-4 px-6">Nama Pengirim</th>
+                                    <th class="py-4 px-6">Rating</th>
+                                    <th class="py-4 px-6">Pesan</th>
+                                    <th class="py-4 px-6">Status</th>
+                                    <th class="py-4 px-6 text-center">Aksi</th>
+                                </tr>
+                            </thead>
+                            <tbody id="adminTestiTable" class="divide-y divide-gray-200 text-sm font-medium">
+                                <!-- Rendered dynamically -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- ADD/EDIT PRODUCT MODAL -->
+    <div id="productFormModal" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-[150] hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-2xl w-full p-6 md:p-8 shadow-2xl border border-gray-100 overflow-y-auto max-h-[90vh] space-y-6">
+            <div class="flex justify-between items-center border-b border-gray-200 pb-4">
+                <h3 id="productModalTitle" class="text-xl font-black text-gray-900 tracking-tight">Tambah Produk Baru</h3>
+                <button onclick="closeProductFormModal()" class="text-gray-400 hover:text-red-700 w-8 h-8 rounded-full flex items-center justify-center hover:bg-red-50 transition cursor-pointer">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+
+            <form id="productForm" onsubmit="handleSaveProduct(event)" class="space-y-4 text-left">
+                <input type="hidden" id="editProductId" value="">
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                        <label for="prodTitle" class="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1.5">Nama Produk</label>
+                        <input type="text" id="prodTitle" required placeholder="Contoh: Blazer Formal Slimfit"
+                               class="w-full px-4 py-2.5 bg-gray-50 border border-gray-300 rounded-xl focus:ring-2 focus:ring-red-100 focus:border-[#991b1b] outline-none text-sm text-gray-800 transition">
+                    </div>
+                    <div>
+                        <label for="prodCategory" class="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1.5">Kategori</label>
+                        <select id="prodCategory" required 
+                                class="w-full px-4 py-2.5 bg-gray-50 border border-gray-300 rounded-xl focus:ring-2 focus:ring-red-100 focus:border-[#991b1b] outline-none text-sm text-gray-800 transition">
+                            <option value="Atasan">Atasan / Blazer</option>
+                            <option value="One Set Lengkap">One Set Lengkap</option>
+                            <option value="Aksesoris">Aksesoris</option>
+                            <option value="Sepatu">Sepatu</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                        <label for="prodPrice" class="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1.5">Harga Sewa (Rp)</label>
+                        <input type="text" id="prodPrice" required placeholder="Contoh: 40.000"
+                               class="w-full px-4 py-2.5 bg-gray-50 border border-gray-300 rounded-xl focus:ring-2 focus:ring-red-100 focus:border-[#991b1b] outline-none text-sm text-gray-800 transition">
+                    </div>
+                    <div>
+                        <label for="prodStatus" class="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1.5">Ketersediaan</label>
+                        <select id="prodStatus" required 
+                                class="w-full px-4 py-2.5 bg-gray-50 border border-gray-300 rounded-xl focus:ring-2 focus:ring-red-100 focus:border-[#991b1b] outline-none text-sm text-gray-800 transition">
+                            <option value="Tersedia (Ready)">Tersedia (Ready)</option>
+                            <option value="Habis (Tidak Tersedia)">Habis (Tidak Tersedia)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                        <label for="prodSize" class="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1.5">Ukuran</label>
+                        <input type="text" id="prodSize" required placeholder="Contoh: S, M, L, XL"
+                               class="w-full px-4 py-2.5 bg-gray-50 border border-gray-300 rounded-xl focus:ring-2 focus:ring-red-100 focus:border-[#991b1b] outline-none text-sm text-gray-800 transition">
+                    </div>
+                    <div>
+                        <label for="prodColor" class="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1.5">Warna</label>
+                        <input type="text" id="prodColor" required placeholder="Contoh: Merah (Lainnya sesuai stok)"
+                               class="w-full px-4 py-2.5 bg-gray-50 border border-gray-300 rounded-xl focus:ring-2 focus:ring-red-100 focus:border-[#991b1b] outline-none text-sm text-gray-800 transition">
+                    </div>
+                </div>
+
+                <!-- Area Unggah Gambar -->
+                <div class="border-t border-gray-200 pt-4 space-y-4">
+                    <h4 class="text-sm font-bold text-gray-900">Foto & Gambar Produk</h4>
+                    
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <!-- Main Image Slot -->
+                        <div class="bg-gray-50 p-4 rounded-xl border border-gray-200 space-y-2">
+                            <label class="block text-xs font-bold text-gray-700 uppercase tracking-wider">Gambar Utama (Wajib)</label>
+                            <div class="flex items-center gap-3">
+                                <div id="mainImagePreview" class="w-16 h-16 bg-white border border-gray-300 rounded-lg flex items-center justify-center overflow-hidden shrink-0">
+                                    <span class="text-[10px] text-gray-400 font-bold">Preview</span>
+                                </div>
+                                <div class="flex-grow space-y-1">
+                                    <input type="file" id="fileMain" accept="image/*" onchange="previewImage(this, 'mainImagePreview')"
+                                           class="block w-full text-xs text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-red-50 file:text-[#991b1b] hover:file:bg-red-100 cursor-pointer">
+                                    <input type="text" id="prodImageUrl" placeholder="Atau paste URL di sini..."
+                                           class="w-full px-3 py-1.5 bg-white border border-gray-300 rounded-lg outline-none text-xs text-gray-800 transition">
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Side Image 1 -->
+                        <div class="bg-gray-50 p-4 rounded-xl border border-gray-200 space-y-2">
+                            <label class="block text-xs font-bold text-gray-700 uppercase tracking-wider">Gambar Tambahan 1</label>
+                            <div class="flex items-center gap-3">
+                                <div id="side1Preview" class="w-16 h-16 bg-white border border-gray-300 rounded-lg flex items-center justify-center overflow-hidden shrink-0">
+                                    <span class="text-[10px] text-gray-400 font-bold">Preview</span>
+                                </div>
+                                <div class="flex-grow space-y-1">
+                                    <input type="file" id="fileSide1" accept="image/*" onchange="previewImage(this, 'side1Preview')"
+                                           class="block w-full text-xs text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-red-50 file:text-[#991b1b] hover:file:bg-red-100 cursor-pointer">
+                                    <input type="text" id="prodSideUrl1" placeholder="Atau paste URL di sini..."
+                                           class="w-full px-3 py-1.5 bg-white border border-gray-300 rounded-lg outline-none text-xs text-gray-800 transition">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <!-- Side Image 2 -->
+                        <div class="bg-gray-50 p-4 rounded-xl border border-gray-200 space-y-2">
+                            <label class="block text-xs font-bold text-gray-700 uppercase tracking-wider">Gambar Tambahan 2</label>
+                            <div class="flex items-center gap-3">
+                                <div id="side2Preview" class="w-16 h-16 bg-white border border-gray-300 rounded-lg flex items-center justify-center overflow-hidden shrink-0">
+                                    <span class="text-[10px] text-gray-400 font-bold">Preview</span>
+                                </div>
+                                <div class="flex-grow space-y-1">
+                                    <input type="file" id="fileSide2" accept="image/*" onchange="previewImage(this, 'side2Preview')"
+                                           class="block w-full text-xs text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-red-50 file:text-[#991b1b] hover:file:bg-red-100 cursor-pointer">
+                                    <input type="text" id="prodSideUrl2" placeholder="Atau paste URL di sini..."
+                                           class="w-full px-3 py-1.5 bg-white border border-gray-300 rounded-lg outline-none text-xs text-gray-800 transition">
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Side Image 3 -->
+                        <div class="bg-gray-50 p-4 rounded-xl border border-gray-200 space-y-2">
+                            <label class="block text-xs font-bold text-gray-700 uppercase tracking-wider">Gambar Tambahan 3</label>
+                            <div class="flex items-center gap-3">
+                                <div id="side3Preview" class="w-16 h-16 bg-white border border-gray-300 rounded-lg flex items-center justify-center overflow-hidden shrink-0">
+                                    <span class="text-[10px] text-gray-400 font-bold">Preview</span>
+                                </div>
+                                <div class="flex-grow space-y-1">
+                                    <input type="file" id="fileSide3" accept="image/*" onchange="previewImage(this, 'side3Preview')"
+                                           class="block w-full text-xs text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-red-50 file:text-[#991b1b] hover:file:bg-red-100 cursor-pointer">
+                                    <input type="text" id="prodSideUrl3" placeholder="Atau paste URL di sini..."
+                                           class="w-full px-3 py-1.5 bg-white border border-gray-300 rounded-lg outline-none text-xs text-gray-800 transition">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div>
+                    <label for="prodDesc" class="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1.5">Deskripsi Produk</label>
+                    <textarea id="prodDesc" rows="3" required placeholder="Tulis rincian produk..."
+                              class="w-full px-4 py-2.5 bg-gray-50 border border-gray-300 rounded-xl focus:ring-2 focus:ring-red-100 focus:border-[#991b1b] outline-none text-sm text-gray-800 transition"></textarea>
+                </div>
+
+                <div id="productFormError" class="hidden text-xs font-bold py-2.5 px-4 rounded-xl border bg-red-50 border-red-200 text-red-700"></div>
+
+                <div class="flex justify-end gap-3 border-t border-gray-200 pt-4">
+                    <button type="button" onclick="closeProductFormModal()" class="px-5 py-2.5 bg-gray-100 hover:bg-gray-200 text-gray-700 text-xs font-bold uppercase tracking-wider rounded-xl transition cursor-pointer">Batal</button>
+                    <button type="submit" class="px-6 py-2.5 bg-[#991b1b] hover:bg-red-800 text-white text-xs font-bold uppercase tracking-wider rounded-xl shadow transition cursor-pointer">Simpan</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- CLIENT LOGIC -->
+    <script>
+        let adminPassword = '';
+
+        function handleLogin(event) {
+            event.preventDefault();
+            const pass = document.getElementById('adminPass').value;
+            const errDiv = document.getElementById('loginError');
+
+            fetch('/api/admin/verify', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({ password: pass })
+            })
+            .then(res => res.json())
+            .then(data => {
+                if (data.success) {
+                    adminPassword = pass;
+                    sessionStorage.setItem('adminPass', pass);
+                    document.getElementById('loginOverlay').classList.add('hidden');
+                    document.getElementById('dashboardContent').classList.remove('hidden');
+                    loadAdminData();
+                } else {
+                    errDiv.innerText = data.error || 'Login gagal';
+                    errDiv.classList.remove('hidden');
+                }
+            })
+            .catch(err => {
+                errDiv.innerText = 'Gagal menyambung ke server.';
+                errDiv.classList.remove('hidden');
+            });
+        }
+
+        // Auto-login from session
+        window.addEventListener('DOMContentLoaded', () => {
+            const savedPass = sessionStorage.getItem('adminPass');
+            if (savedPass) {
+                document.getElementById('adminPass').value = savedPass;
+                const mockEvent = { preventDefault: () => {} };
+                handleLogin(mockEvent);
+            }
+        });
+
+        function handleLogout() {
+            sessionStorage.removeItem('adminPass');
+            window.location.reload();
+        }
+
+        function switchTab(tab) {
+            const sectionProducts = document.getElementById('sectionProducts');
+            const sectionTesti = document.getElementById('sectionTesti');
+            const tabProductsBtn = document.getElementById('tabProductsBtn');
+            const tabTestiBtn = document.getElementById('tabTestiBtn');
+
+            if (tab === 'products') {
+                sectionProducts.classList.remove('hidden');
+                sectionTesti.classList.add('hidden');
+                tabProductsBtn.className = "pb-3 px-1 border-b-2 border-[#991b1b] text-[#991b1b] font-bold text-sm tracking-wide flex items-center gap-2 cursor-pointer";
+                tabTestiBtn.className = "pb-3 px-1 border-b-2 border-transparent text-gray-500 hover:text-gray-900 font-medium text-sm tracking-wide flex items-center gap-2 cursor-pointer";
+            } else {
+                sectionProducts.classList.add('hidden');
+                sectionTesti.classList.remove('hidden');
+                tabProductsBtn.className = "pb-3 px-1 border-b-2 border-transparent text-gray-500 hover:text-gray-900 font-medium text-sm tracking-wide flex items-center gap-2 cursor-pointer";
+                tabTestiBtn.className = "pb-3 px-1 border-b-2 border-[#991b1b] text-[#991b1b] font-bold text-sm tracking-wide flex items-center gap-2 cursor-pointer";
+            }
+        }
+
+        function loadAdminData() {
+            loadProducts();
+            loadTestimonials();
+        }
+
+        // PRODUCTS MANAGEMENT
+        function loadProducts() {
+            fetch('/api/products')
+                .then(res => res.json())
+                .then(products => {
+                    const tbody = document.getElementById('adminProductsTable');
+                    tbody.innerHTML = '';
+                    products.forEach(p => {
+                        const isReady = p.status.toLowerCase().includes('ready') || p.status.toLowerCase().includes('tersedia');
+                        const statusClass = isReady 
+                            ? 'text-emerald-700 bg-emerald-50 border-emerald-100' 
+                            : 'text-red-700 bg-red-50 border-red-100';
+                        const toggleBtnText = isReady ? 'Set Habis' : 'Set Ready';
+                        
+                        const tr = document.createElement('tr');
+                        tr.className = 'border-b border-gray-100 hover:bg-gray-50';
+                        tr.innerHTML = `
+                            <td class="py-4 px-6">
+                                <img src="${p.imageUrl}" alt="${p.title}" class="w-12 h-12 object-contain bg-gray-50 border border-gray-200 rounded-lg p-1">
+                            </td>
+                            <td class="py-4 px-6 font-bold text-gray-900">${p.title}</td>
+                            <td class="py-4 px-6 text-gray-500">${p.category}</td>
+                            <td class="py-4 px-6 text-red-700 font-black">${p.price}</td>
+                            <td class="py-4 px-6 text-xs text-gray-600">
+                                <div><strong>Size:</strong> ${p.size}</div>
+                                <div><strong>Warna:</strong> ${p.color}</div>
+                            </td>
+                            <td class="py-4 px-6">
+                                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold border ${statusClass}">${p.status}</span>
+                            </td>
+                            <td class="py-4 px-6 text-center">
+                                <div class="flex gap-2 justify-center">
+                                    <button onclick="toggleAvailability(${p.id}, '${p.status}')" class="px-3 py-1.5 bg-gray-100 hover:bg-gray-200 text-gray-700 rounded-lg text-xs font-bold transition cursor-pointer">${toggleBtnText}</button>
+                                    <button onclick="editProduct(${JSON.stringify(p).replace(/"/g, '&quot;')})" class="px-3 py-1.5 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 rounded-lg text-xs font-bold transition cursor-pointer"><i class="fa-solid fa-pen-to-square"></i></button>
+                                    <button onclick="deleteProduct(${p.id})" class="px-3 py-1.5 bg-red-50 hover:bg-red-100 text-red-700 rounded-lg text-xs font-bold transition cursor-pointer"><i class="fa-solid fa-trash"></i></button>
+                                </div>
+                            </td>
+                        `;
+                        tbody.appendChild(tr);
+                    });
+                });
+        }
+
+        function toggleAvailability(id, currentStatus) {
+            const isReady = currentStatus.toLowerCase().includes('ready') || currentStatus.toLowerCase().includes('tersedia');
+            const newStatus = isReady ? 'Habis (Tidak Tersedia)' : 'Tersedia (Ready)';
+            
+            // Fetch current details first, then update
+            fetch(`/api/products/${id}`)
+                .then(res => res.json())
+                .then(p => {
+                    const updatePayload = {
+                        title: p.title,
+                        desc: p.desc,
+                        price: p.price,
+                        imageUrl: p.imageUrl,
+                        images: p.images,
+                        category: p.category,
+                        status: newStatus,
+                        size: p.size,
+                        color: p.color,
+                        password: adminPassword
+                    };
+
+                    fetch(`/api/products/${id}`, {
+                        method: 'PUT',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(updatePayload)
+                    })
+                    .then(res => res.json())
+                    .then(result => {
+                        loadProducts();
+                    });
+                });
+        }
+
+        function deleteProduct(id) {
+            if (!confirm('Apakah Anda yakin ingin menghapus produk ini?')) return;
+            
+            fetch(`/api/products/${id}`, {
+                method: 'DELETE',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ password: adminPassword })
+            })
+            .then(res => res.json())
+            .then(() => {
+                loadProducts();
+            });
+        }
+
+        // Live preview function for file inputs
+        window.previewImage = function(input, previewId) {
+            const preview = document.getElementById(previewId);
+            if (input.files && input.files[0]) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    preview.innerHTML = `<img src="${e.target.result}" class="w-full h-full object-contain">`;
+                };
+                reader.readAsDataURL(input.files[0]);
+            } else {
+                preview.innerHTML = `<span class="text-[10px] text-gray-400 font-bold">Preview</span>`;
+            }
+        };
+
+        // Live preview helper for URLs
+        function updatePreviewWithUrl(url, previewId) {
+            const preview = document.getElementById(previewId);
+            if (url) {
+                preview.innerHTML = `<img src="${url}" class="w-full h-full object-contain" onerror="this.parentElement.innerHTML='<span class=\'text-[10px] text-red-500 font-bold\'>Error</span>'">`;
+            } else {
+                preview.innerHTML = `<span class="text-[10px] text-gray-400 font-bold">Preview</span>`;
+            }
+        }
+
+        // Bind URL inputs to trigger preview live updates
+        window.addEventListener('DOMContentLoaded', () => {
+            const bindUrlPreview = (inputId, previewId) => {
+                const input = document.getElementById(inputId);
+                if (input) {
+                    input.addEventListener('input', (e) => {
+                        updatePreviewWithUrl(e.target.value, previewId);
+                    });
+                }
+            };
+            bindUrlPreview('prodImageUrl', 'mainImagePreview');
+            bindUrlPreview('prodSideUrl1', 'side1Preview');
+            bindUrlPreview('prodSideUrl2', 'side2Preview');
+            bindUrlPreview('prodSideUrl3', 'side3Preview');
+        });
+
+        // Product Form Modal operations
+        function openAddProductModal() {
+            document.getElementById('editProductId').value = '';
+            document.getElementById('productFormModal').classList.remove('hidden');
+            document.getElementById('productModalTitle').innerText = 'Tambah Produk Baru';
+            const form = document.getElementById('productForm');
+            if (form) form.reset();
+
+            // Clear file inputs explicitly
+            document.getElementById('fileMain').value = '';
+            document.getElementById('fileSide1').value = '';
+            document.getElementById('fileSide2').value = '';
+            document.getElementById('fileSide3').value = '';
+
+            // Clear previews
+            updatePreviewWithUrl('', 'mainImagePreview');
+            updatePreviewWithUrl('', 'side1Preview');
+            updatePreviewWithUrl('', 'side2Preview');
+            updatePreviewWithUrl('', 'side3Preview');
+
+            document.getElementById('productFormError').classList.add('hidden');
+        }
+
+        function editProduct(p) {
+            document.getElementById('editProductId').value = p.id;
+            document.getElementById('prodTitle').value = p.title;
+            document.getElementById('prodCategory').value = p.category;
+            document.getElementById('prodPrice').value = p.price.replace('Rp', '').trim();
+            document.getElementById('prodStatus').value = p.status;
+            document.getElementById('prodSize').value = p.size;
+            document.getElementById('prodColor').value = p.color;
+            document.getElementById('prodImageUrl').value = p.imageUrl;
+            document.getElementById('prodDesc').value = p.desc;
+            
+            // Reset file inputs
+            document.getElementById('fileMain').value = '';
+            document.getElementById('fileSide1').value = '';
+            document.getElementById('fileSide2').value = '';
+            document.getElementById('fileSide3').value = '';
+
+            // Handle additional side images
+            let imgs = [];
+            try {
+                imgs = typeof p.images === 'string' ? JSON.parse(p.images) : p.images;
+            } catch (e) {
+                imgs = p.images || [p.imageUrl];
+            }
+            if (!Array.isArray(imgs)) imgs = [p.imageUrl];
+
+            // Assign values to inputs
+            document.getElementById('prodSideUrl1').value = imgs[1] || '';
+            document.getElementById('prodSideUrl2').value = imgs[2] || '';
+            document.getElementById('prodSideUrl3').value = imgs[3] || '';
+
+            // Update previews
+            updatePreviewWithUrl(p.imageUrl, 'mainImagePreview');
+            updatePreviewWithUrl(imgs[1] || '', 'side1Preview');
+            updatePreviewWithUrl(imgs[2] || '', 'side2Preview');
+            updatePreviewWithUrl(imgs[3] || '', 'side3Preview');
+
+            document.getElementById('productFormModal').classList.remove('hidden');
+            document.getElementById('productModalTitle').innerText = 'Edit Produk';
+            document.getElementById('productFormError').classList.add('hidden');
+        }
+
+        function closeProductFormModal() {
+            document.getElementById('productFormModal').classList.add('hidden');
+        }
+
+        async function handleSaveProduct(event) {
+            event.preventDefault();
+            const id = document.getElementById('editProductId').value;
+            const errDiv = document.getElementById('productFormError');
+            errDiv.classList.add('hidden');
+            
+            // Gather text inputs
+            let mainUrl = document.getElementById('prodImageUrl').value.trim();
+            let sideUrl1 = document.getElementById('prodSideUrl1').value.trim();
+            let sideUrl2 = document.getElementById('prodSideUrl2').value.trim();
+            let sideUrl3 = document.getElementById('prodSideUrl3').value.trim();
+
+            // Check files
+            const fileMain = document.getElementById('fileMain').files[0];
+            const fileSide1 = document.getElementById('fileSide1').files[0];
+            const fileSide2 = document.getElementById('fileSide2').files[0];
+            const fileSide3 = document.getElementById('fileSide3').files[0];
+
+            // If we have files to upload
+            const uploadFormData = new FormData();
+            const uploadSlots = [];
+
+            if (fileMain) {
+                uploadFormData.append('photos', fileMain);
+                uploadSlots.push('main');
+            }
+            if (fileSide1) {
+                uploadFormData.append('photos', fileSide1);
+                uploadSlots.push('side1');
+            }
+            if (fileSide2) {
+                uploadFormData.append('photos', fileSide2);
+                uploadSlots.push('side2');
+            }
+            if (fileSide3) {
+                uploadFormData.append('photos', fileSide3);
+                uploadSlots.push('side3');
+            }
+
+            if (uploadSlots.length > 0) {
+                try {
+                    const uploadRes = await fetch('/api/upload', {
+                        method: 'POST',
+                        headers: {
+                            'x-admin-password': adminPassword
+                        },
+                        body: uploadFormData
+                    });
+
+                    const uploadData = await uploadRes.json();
+                    if (!uploadRes.ok || uploadData.error) {
+                        throw new Error(uploadData.error || 'Gagal mengupload gambar.');
+                    }
+
+                    // Map paths back
+                    let pathIdx = 0;
+                    uploadSlots.forEach(slot => {
+                        const path = uploadData.paths[pathIdx++];
+                        if (slot === 'main') mainUrl = path;
+                        if (slot === 'side1') sideUrl1 = path;
+                        if (slot === 'side2') sideUrl2 = path;
+                        if (slot === 'side3') sideUrl3 = path;
+                    });
+                } catch (err) {
+                    errDiv.innerText = err.message;
+                    errDiv.classList.remove('hidden');
+                    return;
+                }
+            }
+
+            // Validation: must have main image
+            if (!mainUrl) {
+                errDiv.innerText = 'Gambar Utama wajib diisi (pilih file untuk diupload atau paste URL).';
+                errDiv.classList.remove('hidden');
+                return;
+            }
+
+            // Build image array
+            const imagesArray = [mainUrl];
+            if (sideUrl1) imagesArray.push(sideUrl1);
+            if (sideUrl2) imagesArray.push(sideUrl2);
+            if (sideUrl3) imagesArray.push(sideUrl3);
+
+            const payload = {
+                title: document.getElementById('prodTitle').value.trim(),
+                category: document.getElementById('prodCategory').value,
+                price: document.getElementById('prodPrice').value.trim(),
+                status: document.getElementById('prodStatus').value,
+                size: document.getElementById('prodSize').value.trim(),
+                color: document.getElementById('prodColor').value.trim(),
+                imageUrl: mainUrl,
+                images: imagesArray,
+                desc: document.getElementById('prodDesc').value.trim(),
+                password: adminPassword
+            };
+
+            const method = id ? 'PUT' : 'POST';
+            const url = id ? `/api/products/${id}` : '/api/products';
+
+            fetch(url, {
+                method: method,
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+            })
+            .then(res => res.json())
+            .then(data => {
+                if (data.error) {
+                    errDiv.innerText = data.error;
+                    errDiv.classList.remove('hidden');
+                } else {
+                    closeProductFormModal();
+                    loadProducts();
+                }
+            })
+            .catch(() => {
+                errDiv.innerText = 'Gagal menyimpan data ke server.';
+                errDiv.classList.remove('hidden');
+            });
+        }
+
+        // TESTIMONIALS MODERATION
+        function loadTestimonials() {
+            fetch('/api/admin/testimonials', {
+                headers: { 'x-admin-password': adminPassword }
+            })
+            .then(res => res.json())
+            .then(testimonials => {
+                const tbody = document.getElementById('adminTestiTable');
+                tbody.innerHTML = '';
+                
+                testimonials.forEach(t => {
+                    const isPending = t.status === 'pending';
+                    const statusClass = isPending 
+                        ? 'text-amber-700 bg-amber-50 border-amber-100' 
+                        : 'text-emerald-700 bg-emerald-50 border-emerald-100';
+                    
+                    const actionBtns = isPending 
+                        ? `<button onclick="approveTesti(${t.id})" class="px-3 py-1.5 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 rounded-lg text-xs font-bold transition cursor-pointer flex items-center gap-1"><i class="fa-solid fa-check"></i> Setujui</button>
+                           <button onclick="deleteTesti(${t.id})" class="px-3 py-1.5 bg-red-50 hover:bg-red-100 text-red-700 rounded-lg text-xs font-bold transition cursor-pointer flex items-center gap-1"><i class="fa-solid fa-trash"></i> Hapus</button>`
+                        : `<button onclick="deleteTesti(${t.id})" class="px-3 py-1.5 bg-red-50 hover:bg-red-100 text-red-700 rounded-lg text-xs font-bold transition cursor-pointer flex items-center gap-1"><i class="fa-solid fa-trash"></i> Hapus</button>`;
+
+                    const tr = document.createElement('tr');
+                    tr.className = 'border-b border-gray-100 hover:bg-gray-50';
+                    tr.innerHTML = `
+                        <td class="py-4 px-6 text-xs text-gray-400">${new Date(t.createdAt).toLocaleDateString('id-ID')}</td>
+                        <td class="py-4 px-6 font-bold text-gray-900">${t.name}</td>
+                        <td class="py-4 px-6 text-amber-400 text-xs">
+                            ${Array(t.rating).fill('<i class="fa-solid fa-star"></i>').join('')}
+                            ${Array(5 - t.rating).fill('<i class="fa-regular fa-star text-gray-200"></i>').join('')}
+                        </td>
+                        <td class="py-4 px-6 text-gray-600 max-w-xs truncate" title="${t.message}">${t.message}</td>
+                        <td class="py-4 px-6">
+                            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold border ${statusClass}">${t.status}</span>
+                        </td>
+                        <td class="py-4 px-6">
+                            <div class="flex gap-2 justify-center">
+                                ${actionBtns}
+                            </div>
+                        </td>
+                    `;
+                    tbody.appendChild(tr);
+                });
+            });
+        }
+
+        function approveTesti(id) {
+            fetch(`/api/admin/testimonials/${id}/approve`, {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ password: adminPassword })
+            })
+            .then(res => res.json())
+            .then(() => {
+                loadTestimonials();
+            });
+        }
+
+        function deleteTesti(id) {
+            if (!confirm('Apakah Anda yakin ingin menghapus/menolak testimoni ini?')) return;
+            
+            fetch(`/api/admin/testimonials/${id}`, {
+                method: 'DELETE',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ password: adminPassword })
+            })
+            .then(res => res.json())
+            .then(() => {
+                loadTestimonials();
+            });
+        }
+    </script>
+</body>
+</html>

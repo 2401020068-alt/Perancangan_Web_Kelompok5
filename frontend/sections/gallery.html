@@ -1,0 +1,29 @@
+<!-- =====================================================================
+     6. KATALOG KOLEKSI — Grid produk + toggle kategori (Semantic HTML5)
+     ===================================================================== -->
+<section id="koleksi" class="py-20 px-6 bg-white">
+    <div class="max-w-6xl mx-auto text-center space-y-12">
+
+        <!-- Heading section -->
+        <header class="space-y-3">
+            <p class="text-[#991b1b] font-black uppercase tracking-widest text-sm">Koleksi Terpopuler</p>
+            <h2 class="text-4xl font-black text-gray-900 sm:text-5xl tracking-tight leading-[1.1]">Pilih Sesuai Gayamu</h2>
+        </header>
+
+        <!-- Grid produk (Dinamis dari Database) -->
+        <ul id="productGrid" class="flex flex-wrap justify-center gap-6 sm:gap-8 pt-4 list-none p-0 m-0">
+            <!-- Rendered dynamically by JavaScript -->
+        </ul>
+
+        <!-- Tombol Lihat Semua -->
+        <div class="pt-6">
+            <button id="btnLihatSemua" onclick="toggleCategories()"
+                class="bg-[#991b1b] hover:bg-red-800 text-white font-black text-sm px-8 py-3.5 rounded-xl shadow-md transition duration-300 tracking-wide uppercase cursor-pointer">
+                Lihat Semua Produk
+            </button>
+        </div>
+
+
+
+    </div>
+</section>
