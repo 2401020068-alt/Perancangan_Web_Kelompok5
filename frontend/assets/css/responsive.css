@@ -1,0 +1,41 @@
+@media (min-width: 768px) {
+    .topbar {
+        font-size: 0.875rem; /* sm:text-sm */
+    }
+    .topbar .topbar-left {
+        margin: 0;
+    }
+    .topbar .topbar-right {
+        margin: 0;
+    }
+}
+
+/* ── Dari promo.css ── */
+@media (max-width: 1023px) {
+    #main-content {
+        margin-right: 0;
+    }
+
+    /* Promo kembali ke flow normal, tampil di bawah konten */
+    .promo-aside {
+        position: static;
+        width: 100%;
+        right: auto;
+        top: auto;
+        transform: none; /* Reset centering vertikal di mobile/tablet */
+        z-index: 1;
+        padding: 1.5rem 1rem 2rem;
+    }
+
+    .promo-card {
+        max-width: 480px;
+        margin: 0 auto;
+        width: 100%;
+    }
+}
+
+/* ── Dari admin.css ── */
+@media (max-width: 768px) {
+    #sidebar { width: 100%; height: auto; position: relative; }
+    #mainArea { margin-left: 0; }
+}

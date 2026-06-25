@@ -30,7 +30,7 @@ document.addEventListener('spaLoaded', function() {
 
     const observerOptions = {
         root      : null,
-        rootMargin: '-30% 0px -60% 0px',
+        rootMargin: '-20% 0px -40% 0px',
         threshold : 0,
     };
 

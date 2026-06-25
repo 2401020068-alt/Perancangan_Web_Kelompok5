@@ -1,0 +1,41 @@
+/* ==========================================================================
+   SEWA JAS TANJUNGPINANG — Product Modal Stylesheet
+   Diekstrak dari main.css untuk modularitas
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   PRODUCT MODAL
+   -------------------------------------------------------------------------- */
+#productModal {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.6);
+    z-index: 50;
+    align-items: center;
+    justify-content: center;
+    padding: 1rem;
+}
+
+.modal-thumb-btn {
+    height: 3rem;
+    background: #e5e7eb;
+    border-radius: 0.25rem;
+    border: 2px solid transparent;
+    font-size: 9px;
+    font-weight: 700;
+    color: #6b7280;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: border-color 0.2s ease, background 0.2s ease;
+}
+
+.modal-thumb-btn.active-thumb {
+    border-color: #991b1b;
+    background: #e5e7eb;
+    color: #374151;
+}
+
+.modal-thumb-btn:hover {
+    border-color: #991b1b;
+}

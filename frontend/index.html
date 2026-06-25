@@ -11,30 +11,48 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Playfair+Display:wght@600;700;800;900&display=swap" rel="stylesheet">
 
     <!-- Modular CSS -->
     <link rel="stylesheet" href="assets/css/main.css">
     <link rel="stylesheet" href="assets/css/navbar.css">
     <link rel="stylesheet" href="assets/css/gallery.css">
+    <link rel="stylesheet" href="assets/css/modal.css">
+    <link rel="stylesheet" href="assets/css/testimoni.css">
+    <link rel="stylesheet" href="assets/css/promo.css">
+    <link rel="stylesheet" href="assets/css/responsive.css">
 </head>
 
 <body class="bg-[#FDFBF7] text-gray-800 antialiased">
 
     <!-- Container untuk Sections -->
     <div id="navbar-container" style="display: contents;"></div>
-    <div id="hero-container"></div>
-    <div id="about-container"></div>
-    <div id="services-container"></div>
-    <div id="gallery-container"></div>
-    <div id="faq-container"></div>
-    <div id="testimoni-container"></div>
-    <div id="contact-container"></div>
-    <div id="footer-container"></div>
+
+    <!-- Layout Wrapper: Konten Utama + Promo Aside Sticky -->
+    <div id="page-with-promo">
+
+        <!-- Konten Utama -->
+        <div id="main-content">
+            <div id="hero-container"></div>
+            <div id="about-container"></div>
+            <div id="services-container"></div>
+            <div id="gallery-container"></div>
+            <div id="faq-container"></div>
+            <div id="testimoni-container"></div>
+            <div id="contact-container"></div>
+            <div id="footer-container"></div>
+        </div>
+
+        <!-- Promo Aside Sticky (kanan desktop, bawah mobile) -->
+        <div id="promo-container"></div>
+
+    </div>
+
     <div id="modal-container"></div>
 
     <!-- Modular JS -->
     <script src="assets/js/loader.js"></script>
+    <script src="assets/js/validation.js" defer></script>
     <script src="assets/js/navbar.js" defer></script>
     <script src="assets/js/gallery.js" defer></script>
     <script src="assets/js/main.js" defer></script>

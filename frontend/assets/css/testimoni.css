@@ -1,0 +1,13 @@
+/* ==========================================================================
+   SEWA JAS TANJUNGPINANG — Testimoni Section Stylesheet
+   Diekstrak dari main.css untuk modularitas
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   TESTIMONI SLIDER
+   -------------------------------------------------------------------------- */
+#testiSlider {
+    display: flex;
+    transition: transform 0.5s ease-in-out;
+    gap: 1.5rem;
+}

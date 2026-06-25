@@ -63,17 +63,6 @@ body {
     color: #fbbf24; /* amber-400 */
 }
 
-@media (min-width: 768px) {
-    .topbar {
-        font-size: 0.875rem; /* sm:text-sm */
-    }
-    .topbar .topbar-left {
-        margin: 0;
-    }
-    .topbar .topbar-right {
-        margin: 0;
-    }
-}
 
 /* --------------------------------------------------------------------------
    3. NAVBAR

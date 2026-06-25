@@ -56,7 +56,7 @@ function renderProductGrid() {
         li.className = 'w-[calc(50%-12px)] md:w-[calc(25%-24px)] max-w-[260px] min-w-[140px] sm:min-w-[220px] bg-white border border-gray-200 rounded-xl overflow-hidden shadow-sm hover:shadow-md transition transform hover:-translate-y-1 flex flex-col';
         
         const priceLabel = p.price.startsWith('Rp') ? p.price : 'Rp ' + p.price;
-        const isReady = p.status.toLowerCase().includes('ready') || p.status.toLowerCase().includes('tersedia');
+        const isReady = (p.status.toLowerCase().includes('ready') || p.status.toLowerCase().includes('tersedia')) && !p.status.toLowerCase().includes('tidak') && !p.status.toLowerCase().includes('habis');
         const badgeHtml = isReady 
             ? '' 
             : `<span class="absolute top-2 right-2 bg-red-600 text-white text-[10px] font-black px-2.5 py-1 rounded-md shadow uppercase tracking-wide">Habis</span>`;
@@ -121,7 +121,7 @@ function fillModal(p) {
     modalColorEl.innerText     = p.color;
 
     // Logika Ketersediaan Barang & Tombol WhatsApp
-    const isReady = p.status.toLowerCase().includes('ready') || p.status.toLowerCase().includes('tersedia');
+    const isReady = (p.status.toLowerCase().includes('ready') || p.status.toLowerCase().includes('tersedia')) && !p.status.toLowerCase().includes('tidak') && !p.status.toLowerCase().includes('habis');
     const waLink = document.getElementById('modalWaLink');
 
     if (isReady) {
@@ -403,6 +403,23 @@ window.slideTesti = function(direction) {
     const offset    = currentSlide * (cardWidth + gap);
 
     slider.style.transform = 'translateX(-' + offset + 'px)';
+
+    // Update warna tombol arrow secara dinamis
+    const prevBtn = document.getElementById('btn-testi-prev');
+    const nextBtn = document.getElementById('btn-testi-next');
+    if (prevBtn && nextBtn) {
+        if (direction === 'prev') {
+            // prev button active (merah solid)
+            prevBtn.className = "w-10 h-10 rounded-full bg-[#991b1b] text-white hover:bg-red-800 active:scale-95 hover:scale-105 flex items-center justify-center transition-all duration-200 shadow-md cursor-pointer";
+            // next button inactive (outline putih/merah)
+            nextBtn.className = "w-10 h-10 rounded-full border border-[#991b1b] text-[#991b1b] hover:bg-red-50 active:scale-95 hover:scale-105 flex items-center justify-center transition-all duration-200 shadow-sm cursor-pointer";
+        } else if (direction === 'next') {
+            // next button active (merah solid)
+            nextBtn.className = "w-10 h-10 rounded-full bg-[#991b1b] text-white hover:bg-red-800 active:scale-95 hover:scale-105 flex items-center justify-center transition-all duration-200 shadow-md cursor-pointer";
+            // prev button inactive (outline putih/merah)
+            prevBtn.className = "w-10 h-10 rounded-full border border-[#991b1b] text-[#991b1b] hover:bg-red-50 active:scale-95 hover:scale-105 flex items-center justify-center transition-all duration-200 shadow-sm cursor-pointer";
+        }
+    }
 };
 
 // Fungsi pembantu untuk mengatur visibilitas tombol slider secara dinamis
@@ -512,6 +529,15 @@ window.submitTestimonial = async function(event) {
     const rating = parseInt(document.getElementById('testiRating').value);
     const message = document.getElementById('testiMessage').value;
     const feedback = document.getElementById('formFeedback');
+    
+    // Validasi terpusat (validation.js)
+    const validation = window.validateTestimonialForm({ name, rating, message });
+    if (!validation.isValid) {
+        feedback.innerText = validation.error;
+        feedback.className = 'block text-xs font-bold py-2.5 px-4 rounded-xl border bg-red-50 border-red-200 text-red-700 mb-4';
+        feedback.classList.remove('hidden');
+        return;
+    }
     
     try {
         const response = await fetch('/api/testimonials', {

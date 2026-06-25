@@ -9,7 +9,6 @@ async function loadSection(id, url) {
     }
 }
 
-// Load essential sections without the heavy modal first
 async function initSPA() {
     await Promise.all([
         loadSection('navbar-container',    'sections/navbar.html'),
@@ -20,16 +19,14 @@ async function initSPA() {
         loadSection('faq-container',       'sections/faq.html'),
         loadSection('testimoni-container', 'sections/testimoni.html'),
         loadSection('contact-container',   'sections/contact.html'),
-        loadSection('footer-container',    'sections/footer.html')
+        loadSection('footer-container',    'sections/footer.html'),
+        loadSection('promo-container',     'sections/promo.html')
         // modal di-load secara lazy saat pertama kali dibutuhkan
     ]);
 
     document.dispatchEvent(new Event('spaLoaded'));
 }
 
-// FIX Bug 3: hapus dispatch spaLoaded dari sini — gallery.js memanggil
-// initModalCache() secara langsung & synchronous setelah await, jadi tidak
-// perlu mengandalkan event yang tidak terjamin urutan eksekusinya
 window.ensureModalLoaded = async function() {
     const modalContainer = document.getElementById('modal-container');
     if (modalContainer && !modalContainer.innerHTML.trim()) {

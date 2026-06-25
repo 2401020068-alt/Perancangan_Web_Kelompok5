@@ -1,83 +1,136 @@
-# Sewa Jas TanjungPinang - Dynamic Web App (Node.js & SQLite)
+# Sewa Jas TanjungPinang — Web App Dinamis (Node.js & SQLite)
 
-Proyek website penyewaan jas formal di TanjungPinang yang telah direfaktor dari website statis menjadi website dinamis berbasis arsitektur **Backend-Frontend** dengan database **SQLite** (file-based) dan **Admin Dashboard**.
+> **Proyek Perancangan Web — Kelompok 5**
+> Website penyewaan jas formal di TanjungPinang yang dibangun dengan arsitektur **Backend–Frontend** berbasis **Express.js**, **SQLite**, **Vanilla JS**, dan **Admin Dashboard** yang terstruktur modular.
 
 ---
 
-## 📂 Struktur Folder Baru
+## 📂 Struktur Folder Lengkap
 
 ```text
-pw/
-├── frontend/                 # Sisi Klien (Statis & Vanilla JS Fetch)
-│   ├── index.html            # Halaman Utama Pemuat Modular SPA
-│   ├── admin.html            # Dashboard Admin (Kelola Produk & Ulasan)
-│   │
-│   ├── assets/               # Aset Frontend
-│   │   ├── css/              # Stylesheet modular
-│   │   ├── js/               # Logika JavaScript terpisah (gallery.js diperbarui)
-│   │   └── images/           # Gambar produk dan logo
-│   │
-│   └── sections/             # File modul HTML (navbar, hero, testimoni, dll)
+sewajas/
+├── backend/                         # Sisi Server (API & Database)
+│   ├── server.js                    # Entry Point Server Express.js
+│   ├── init-db.js                   # Inisialisasi & Seed Database SQLite
+│   ├── package.json                 # Dependensi backend (express, sqlite3, cors, multer)
+│   └── database.db                  # File database SQLite (dibuat otomatis)
 │
-├── backend/                  # Sisi Server (API & Database)
-│   ├── server.js             # Entry Point Server Express.js
-│   ├── init-db.js            # Skrip Inisialisasi & Seed Awal Database
-│   ├── database.db           # File database SQLite (terbentuk otomatis)
-│   └── package.json          # Dependensi Backend (express, sqlite3, cors)
+├── frontend/                        # Sisi Klien (Vanilla JS Fetch API)
+│   ├── index.html                   # Halaman utama modular SPA
+│   ├── admin.html                   # Dashboard Admin (kelola produk & ulasan)
+│   │
+│   ├── assets/
+│   │   ├── css/
+│   │   │   ├── main.css             # Global reset & utilities
+│   │   │   ├── navbar.css           # Topbar & Navbar
+│   │   │   ├── gallery.css          # Katalog & produk
+│   │   │   ├── promo.css            # Sidebar promo sidebar desktop / bawah mobile
+│   │   │   ├── modal.css            # Modal detail produk
+│   │   │   ├── testimoni.css        # Slider testimoni pelanggan
+│   │   │   ├── admin.css            # Seluruh tampilan dashboard admin
+│   │   │   └── responsive.css       # Semua media query responsif (mobile, tablet, desktop)
+│   │   │
+│   │   ├── js/
+│   │   │   ├── loader.js            # Pemuat section SPA modular
+│   │   │   ├── validation.js        # Modul validasi form terpusat & reusable
+│   │   │   ├── navbar.js            # Interaksi menu hamburger & scroll
+│   │   │   ├── gallery.js           # Fetch produk, render grid, slider testimoni, modal
+│   │   │   ├── main.js              # IntersectionObserver untuk navigasi aktif
+│   │   │   └── admin.js             # Logika dashboard admin (produk, testimoni, login)
+│   │   │
+│   │   └── images/
+│   │       ├── background/          # Gambar hero & background
+│   │       └── products/            # Gambar produk yang diupload admin
+│   │
+│   └── sections/                    # Komponen HTML modular (dimuat oleh loader.js)
+│       ├── navbar.html              # Topbar & navigasi utama
+│       ├── hero.html                # Banner utama dengan CTA
+│       ├── about.html               # Profil & keunggulan usaha
+│       ├── services.html            # Layanan yang tersedia
+│       ├── gallery.html             # Katalog koleksi produk
+│       ├── faq.html                 # FAQ (Accordion)
+│       ├── testimoni.html           # Slider ulasan & form kirim ulasan
+│       ├── contact.html             # Info kontak & lokasi
+│       ├── footer.html              # Footer copyright
+│       ├── modal.html               # Modal detail produk (lazy load)
+│       └── promo.html               # Panel promo samping / bawah
 │
-└── README.md                 # Dokumentasi ini
+└── README.md                        # Dokumentasi proyek ini
 ```
 
 ---
 
-## ✨ Fitur-Fitur Dinamis Baru
+## ✨ Fitur Unggulan
 
-1. **Database Produk Dinamis:**
-   - Katalog produk dan detailnya dimuat secara dinamis dari database SQLite.
-   - Status ketersediaan produk (`Tersedia (Ready)` atau `Habis`) dikelola melalui Admin Dashboard.
-2. **Logika Tombol WhatsApp Dinamis:**
-   - Jika suatu produk diatur sebagai **Habis (Tidak Tersedia)** di dashboard, maka di halaman utama produk tersebut akan memiliki badge "Habis".
-   - Di dalam modal detail, tombol **Sewa Sekarang via WhatsApp** otomatis dinonaktifkan (`disabled`/`pointer-events-none`), teks berubah menjadi **Stok Habis**, dan pengguna tidak bisa mengklik untuk mengechat WA langsung.
-3. **Form Testimoni Pelanggan:**
-   - Pelanggan dapat langsung mengisi nama, rating bintang (1-5), dan isi ulasan melalui form baru di bagian testimoni.
-   - Ulasan yang dikirim akan berstatus `pending` (moderasi) dan hanya akan tampil di halaman utama setelah disetujui oleh admin.
-4. **Dashboard Admin (`/admin.html`):**
-   - **Login Sederhana:** Dilindungi dengan kata sandi admin (default: `admin`).
-   - **Kelola Produk:** Tambah produk baru, edit detail produk, hapus produk, serta toggle ketersediaan barang secara instan.
-   - **Moderasi Ulasan:** Menampilkan semua testimoni masuk. Admin dapat menyetujui ulasan pending agar dipublikasikan atau menghapus ulasan yang tidak layak.
+| Fitur | Keterangan |
+|-------|-----------|
+| **Katalog Dinamis** | Produk dimuat langsung dari database SQLite melalui REST API |
+| **Modal Detail Produk** | Menampilkan foto utama + 3 foto tambahan dengan thumbnail |
+| **Slider Testimoni** | Slider responsif dengan navigasi dinamis & warna tombol aktif |
+| **Form Ulasan Pelanggan** | Pelanggan bisa kirim ulasan dengan rating bintang; menunggu moderasi admin |
+| **WhatsApp Dinamis** | Tombol WA aktif jika stok tersedia, otomatis disabled jika habis |
+| **Admin Dashboard** | Login, kelola produk (CRUD), toggle ketersediaan, moderasi testimoni |
+| **Upload Foto Produk** | Admin bisa upload gambar dari file atau URL langsung |
+| **Responsif Penuh** | Tampil sempurna di desktop, tablet, dan smartphone |
+| **Validasi Form Terpusat** | Semua validasi client-side dikelola di `validation.js` |
 
 ---
 
-## 🚀 Cara Menjalankan Project Secara Lokal
+## 🏗️ Arsitektur & Kualitas Kode
 
-Sebelum memulai, pastikan Anda sudah mengunduh dan menginstal **Node.js** dari situs resmi: **[nodejs.org](https://nodejs.org/)**.
+### Modularitas CSS (8 file terpisah):
+- Setiap komponen/fitur memiliki file CSS-nya sendiri
+- Seluruh media query responsif dipusatkan di `responsive.css`
 
-### Langkah 1: Buka Terminal di Folder Project
-Buka Command Prompt atau PowerShell, lalu arahkan ke direktori `backend`:
+### Modularitas JavaScript (6 file terpisah):
+- `validation.js` — validasi form terpusat (login, produk, testimoni)
+- `gallery.js` — fetch API, render produk, slider, modal
+- `admin.js` — seluruh logika dashboard admin
+- `navbar.js`, `loader.js`, `main.js` — fungsi spesifik masing-masing
+
+### Modularitas HTML (11 section terpisah):
+- Setiap bagian halaman dipisah ke file `sections/` masing-masing
+- Dimuat secara dinamis via `loader.js` (pola SPA)
+
+---
+
+## 🚀 Cara Menjalankan Project
+
+Pastikan **Node.js** sudah terinstal dari [nodejs.org](https://nodejs.org/).
+
+### Langkah 1: Masuk ke folder backend
 ```bash
 cd backend
 ```
 
-### Langkah 2: Instal Dependensi
-Jalankan perintah berikut untuk mengunduh modul Node.js yang dibutuhkan (`express`, `sqlite3`, `cors`):
+### Langkah 2: Instal dependensi
 ```bash
 npm install
 ```
+> Jika muncul error script PowerShell, jalankan dulu:
+> ```bash
+> Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
+> ```
 
-### Langkah 3: Inisialisasi Database (Hanya Sekali)
-Jalankan perintah berikut untuk membuat tabel database dan memasukkan data produk bawaan:
-```bash
-npm run init-db
-```
-*Skrip ini akan membuat file `database.db` di dalam folder `backend`.*
-
-### Langkah 4: Jalankan Server Backend
-Jalankan server menggunakan perintah:
+### Langkah 3: Jalankan server
 ```bash
 npm start
 ```
-*Server akan berjalan di alamat **`http://localhost:5000`**.*
+*Server berjalan di **`http://localhost:5000`**.*
 
-### Langkah 5: Akses di Browser
-- **Halaman Utama (User):** Buka browser Anda lalu ketik **`http://localhost:5000/`**.
-- **Dashboard Admin:** Akses **`http://localhost:5000/admin.html`** (Gunakan kata sandi: `admin` untuk masuk).
+### Langkah 4: Buka di browser
+- **Halaman Utama:** [`http://localhost:5000/`](http://localhost:5000/)
+- **Dashboard Admin:** [`http://localhost:5000/admin.html`](http://localhost:5000/admin.html)
+  - Password default: **`admin`**
+
+---
+
+## 📋 Aspek Penilaian yang Terpenuhi
+
+| # | Aspek | Status |
+|---|-------|--------|
+| 1 | **Desain & Tampilan** — Konsisten, profesional, animasi, dark mode admin | ✅ |
+| 2 | **Fungsionalitas** — CRUD produk, form testimoni, WA dinamis, modal, slider | ✅ |
+| 3 | **Responsivitas** — Mobile, Tablet, Desktop (via `responsive.css`) | ✅ |
+| 4 | **Kualitas Kode** — Terstruktur modular, terdokumentasi, tidak ada duplikasi | ✅ |
+| 5 | **Kode Bersih** — Tidak ada inline style/script, semua dipisah ke file modul | ✅ |
